@@ -1,18 +1,31 @@
 import React, { useState } from 'react';
 import { View, Button, StyleSheet } from 'react-native';
 
-export default function ColorChangerApp() {
-  const [color, setColor] = useState('white');
+const ColorChanger = () => {
+  const [bgColor, setBgColor] = useState('white');
 
   return (
-    <View style={[styles.container, { backgroundColor: color }]}>
-      <Button title="White" onPress={() => setColor('white')} />
-      <Button title="Light Blue" onPress={() => setColor('lightblue')} />
-      <Button title="Light Green" onPress={() => setColor('lightgreen')} />
+    <View style={[styles.container, { backgroundColor: bgColor }]}>
+      <View style={styles.buttonContainer}>
+        <Button title="White" onPress={() => setBgColor('white')} />
+        <Button title="Light Blue" onPress={() => setBgColor('#ADD8E6')} />
+        <Button title="Light Green" onPress={() => setBgColor('#90EE90')} />
+      </View>
     </View>
   );
-}
+};
 
+// Add missing styles
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center' }
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    gap: 10,
+  },
 });
+
+export default ColorChanger;
