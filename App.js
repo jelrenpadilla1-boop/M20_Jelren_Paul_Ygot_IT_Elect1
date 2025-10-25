@@ -1,188 +1,179 @@
 import React, { useState } from "react";
 import {
-  SafeAreaView,
   View,
   Text,
   TextInput,
   TouchableOpacity,
+  Image,
   FlatList,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons, Feather } from "@expo/vector-icons"; // Icons
 
 export default function App() {
   const [messages, setMessages] = useState([
-    { id: "1", text: "Hello! Jelren ", sender: "other" },
-    { id: "2", text: "Mo Reply ka? or mo Reply ka!!!", sender: "me" },
+    { id: "1", text: "Good Morning Love!", sender: "me" },
+    { id: "2", text: "Good Morning Love, I love youuu 🩷 ", sender: "other" },
   ]);
-  const [comments, setComments] = useState([]);
   const [input, setInput] = useState("");
-  const [commentInput, setCommentInput] = useState("");
 
   const sendMessage = () => {
     if (input.trim() === "") return;
-
-    const newMessage = {
-      id: Date.now().toString(),
-      text: input,
-      sender: "me",
-    };
-    setMessages((prev) => [...prev, newMessage]);
+    setMessages([...messages, { id: Date.now().toString(), text: input, sender: "me" }]);
     setInput("");
-
-    // Auto reply
-    setTimeout(() => {
-      const botReply = {
-        id: (Date.now() + 1).toString(),
-        text: "Hello",
-        sender: "other",
-      };
-      setMessages((prev) => [...prev, botReply]);
-    }, 1000);
   };
 
-  const addComment = () => {
-    if (commentInput.trim() === "") return;
+  const renderMessage = ({ item }) => {
+    const isMe = item.sender === "me";
+    return (
+      <View
+        style={{
+          flexDirection: isMe ? "row-reverse" : "row",
+          alignItems: "flex-end",
+          marginVertical: 6,
+        }}
+      >
+        <Image
+          source={
+            isMe
+              ? require("./assets/jelren.jpg")
+              : require("./assets/pailad.jpg")
+          }
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            marginHorizontal: 8,
+          }}
+        />
 
-    const newComment = {
-      id: Date.now().toString(),
-      text: commentInput,
-    };
-    setComments((prev) => [...prev, newComment]);
-    setCommentInput("");
+        {isMe ? (
+          <LinearGradient
+            colors={["#833AB4", "#FD1D1D", "#FCB045"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              padding: 10,
+              borderRadius: 16,
+              maxWidth: "70%",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 4,
+            }}
+          >
+            <Text style={{ color: "white", fontSize: 16 }}>{item.text}</Text>
+          </LinearGradient>
+        ) : (
+          <View
+            style={{
+              backgroundColor: "#2a2a2a",
+              padding: 10,
+              borderRadius: 16,
+              maxWidth: "70%",
+              borderTopLeftRadius: 4,
+              borderTopRightRadius: 16,
+            }}
+          >
+            <Text style={{ color: "white", fontSize: 16 }}>{item.text}</Text>
+          </View>
+        )}
+      </View>
+    );
   };
-
-  const renderMessage = ({ item }) => (
-    <View
-      style={{
-        alignSelf: item.sender === "me" ? "flex-end" : "flex-start",
-        backgroundColor: item.sender === "me" ? "orange" : "white",
-        borderRadius: 20,
-        margin: 5,
-        padding: 10,
-        maxWidth: "70%",
-      }}
-    >
-      <Text style={{ color: item.sender === "me" ? "black" : "#000" }}>
-        {item.text}
-      </Text>
-    </View>
-  );
-
-  const renderComment = ({ item }) => (
-    <View
-      style={{
-        backgroundColor: "white",
-        borderRadius: 10,
-        padding: 10,
-        marginVertical: 4,
-      }}
-    >
-      <Text style={{ color: "#333" }}> {item.text}</Text>
-    </View>
-  );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "black" }}>
-      {/* CHAT BOX */}
-      
-      <Text style={{ fontSize: 30, fontWeight: "bold", margin: 10,color:"white", }}>
-        Chat <span>Box</span>
-      </Text>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: "#000" }}
+      behavior={Platform.OS === "android" ? "padding" : "height"}
+      keyboardVerticalOffset={0} // Adjusts how high it floats
+    >
+      {/* Header */}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: "#121212",
+          paddingVertical: 30,
+          paddingHorizontal: 15,
+          borderBottomWidth: 1,
+          borderBottomColor: "#222",
+        }}
+      >
+        <TouchableOpacity>
+          <Ionicons name="arrow-back" size={24} color="white" />
+        </TouchableOpacity>
+
+        <Image
+          source={require("./assets/pailad.jpg")}
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            marginHorizontal: 10,
+          }}
+        />
+
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: "white", fontSize: 20, fontWeight: "bold" }}>
+            Bae Suzy
+          </Text>
+          <Text style={{ color: "#aaa", fontSize: 12 }}>Active now</Text>
+        </View>
+
+        {/* Icons on the right */}
+        <TouchableOpacity style={{ marginHorizontal: 10 }}>
+          <Feather name="phone" size={22} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity style={{ marginHorizontal: 10 }}>
+          <Ionicons name="videocam-outline" size={24} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity style={{ marginHorizontal: 5 }}>
+          <Feather name="more-vertical" size={22} color="white" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Chat List */}
       <FlatList
         data={messages}
         keyExtractor={(item) => item.id}
         renderItem={renderMessage}
-        contentContainerStyle={{ padding: 10 }}
+        style={{ flex: 1, padding: 10 }}
+        inverted
+        contentContainerStyle={{ flexDirection: "column-reverse" }}
       />
 
-      {/* Chat Input */}
+      {/* Input Box */}
       <View
         style={{
           flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: "#1a1a1a",
           padding: 10,
-          borderTopWidth: 1,
-          borderColor: "#ccc",
-          backgroundColor: "black",
-          color:"white",
+          borderRadius: 25,
+          margin: 10,
+          borderWidth: 1,
+          borderColor: "#333",
         }}
       >
         <TextInput
           style={{
             flex: 1,
-            borderWidth: 1,
-            borderColor: "white",
-            borderRadius: 20,
             paddingHorizontal: 15,
-            marginRight: 10,
-            color:"white",
+            fontSize: 16,
+            color: "white",
           }}
           placeholder="Type a message..."
+          placeholderTextColor="#888"
           value={input}
           onChangeText={setInput}
         />
-        <TouchableOpacity
-          onPress={sendMessage}
-          style={{
-            backgroundColor: "orange",
-            borderRadius: 20,
-            paddingVertical: 10,
-            paddingHorizontal: 20,
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ color: "black", fontWeight: "bold", fontSize:  30,}}>Send</Text>
+        <TouchableOpacity onPress={sendMessage}>
+          <Text style={{ color: "#FD1D1D", fontWeight: "bold", fontSize: 16 }}>
+            Send
+          </Text>
         </TouchableOpacity>
       </View>
-
-      {/* COMMENT SECTION */}
-      <Text style={{ fontSize: 30,color:"white", fontWeight: "bold",backgroundColor:"black", margin: 10 }}>
-        Comments Section
-      </Text>
-      <FlatList
-        data={comments}
-        keyExtractor={(item) => item.id}
-        renderItem={renderComment}
-        contentContainerStyle={{ padding: 10 }}
-      />
-
-      {/* Comment Input */}
-      <View
-        style={{
-          flexDirection: "row",
-          padding: 10,
-          borderTopWidth: 1,
-          borderColor: "black",
-          backgroundColor: "black",
-        }}
-      >
-        <TextInput
-          style={{
-            flex: 1,
-            borderWidth: 1,
-            backgroundColor:"orange",
-            color:"red",
-            borderColor: "black",
-            borderRadius: 20,
-            paddingHorizontal: 15,
-            marginRight: 10,
-          }}
-          placeholder="Write a comment.."
-          value={commentInput}
-          onChangeText={setCommentInput}
-        />
-        <TouchableOpacity
-          onPress={addComment}
-          style={{
-            backgroundColor: "orange",
-            borderRadius: 20,
-            paddingVertical: 10,
-            paddingHorizontal: 20,
-            justifyContent: "center",
-          
-          }}
-        >
-          <Text style={{ color: "black",backgroundColor:"orange", fontWeight: "bold", fontSize:  20, }}>Comment</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
